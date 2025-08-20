@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Simple Music Player</title>
+<style>
+  body {
+    font-family: Arial, sans-serif;
+    background: #121212;
+    color: #fff;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 100vh;
+    margin: 0;
+  }
+  .player {
+    background: #222;
+    padding: 20px;
+    border-radius: 15px;
+    width: 320px;
+    text-align: center;
+    box-shadow: 0 0 20px #00bcd4;
+  }
+  img {
+    width: 100%;
+    border-radius: 10px;
+    margin-bottom: 15px;
+  }
+  h2, h3 {
+    margin: 5px 0;
+  }
+  input[type="range"] {
+    width: 100%;
+  }
+  .controls button {
+    background: #00bcd4;
+    border: none;
+    padding: 10px 15px;
+    margin: 5px;
+    border-radius: 50%;
+    cursor: pointer;
+    font-size: 18px;
+    color: #121212;
+    transition: background 0.3s;
+  }
+  .controls button:hover {
+    background: #0097a7;
+  }
+  .time {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+  }
+</style>
+</head>
+<body>
+
+<div class="player">
+  <img id="cover" src="https://via.placeholder.com/300x300?text=Music+Cover" alt="Cover" />
+  <h2 id="title">Loading...</h2>
+  <h3 id="artist"></h3>
+  <audio id="audio"></audio>
+
+  <input type="range" id="progress" value="0" min="0" max="100" step="0.1" />
+  <div class="time">
+    <span id="current-time">0:00</span>
+    <span id="total-time">0:00</span>
+  </div>
+
+  <div class="controls">
+    <button id="prev">⏮</button>
+    <button id="play">▶</button>
+    <button id="next">⏭</button>
+  </div>
+
+  <label for="volume">Volume</label>
+  <input type="range" id="volume" min="0" max="1" step="0.01" value="1" />
+</div>
+
+<script>
+const songs = [
+  {
+    title: "Acoustic Breeze",
+    artist: "Bensound",
+    src: "https://www.bensound.com/bensound-music/bensound-acousticbreeze.mp3",
+    cover: "https://www.bensound.com/bensound-img/acousticbreeze.jpg"
+  },
+  {
+    title: "Creative Minds",
+    artist: "Bensound",
+    src: "https://www.bensound.com/bensound-music/bensound-creativeminds.mp3",
+    cover: "https://www.bensound.com/bensound-img/creativeminds.jpg"
+  },
+  {
+    title: "Sunny",
+    artist: "Bensound",
+    src: "https://www.bensound.com/bensound-music/bensound-sunny.mp3",
+    cover: "https://www.bensound.com/bensound-img/sunny.jpg"
+  }
+];
+
+const audio = document.getElementById('audio');
+const cover = document.getElementById('cover');
+const title = document.getElementById('title');
+const artist = document.getElementById('artist');
+const progress = document.getElementById('progress');
+const currentTimeEl = document.getElementById('current-time');
+const totalTimeEl = document.getElementById('total-time');
+const playBtn = document.getElementById('play');
+const prevBtn = document.getElementById('prev');
+const nextBtn = document.getElementById('next');
+const volumeSlider = document.getElementById('volume');
+
+let currentIndex = 0;
+
+function loadSong(index) {
+  const song = songs[index];
+  audio.src = song.src;
+  title.textContent = song.title;
+  artist.textContent = song.artist;
+  cover.src = song.cover;
+
+  audio.load();
+
+  audio.onloadedmetadata = () => {
+    totalTimeEl.textContent = formatTime(audio.duration);
+    progress.value = 0;
+    currentTimeEl.textContent = "0:00";
+  };
+}
+
+function playSong() {
+  audio.play();
+  playBtn.textContent = "⏸";
+}
+
+function pauseSong() {
+  audio.pause();
+  playBtn.textContent = "▶";
+}
+
+playBtn.addEventListener('click', () => {
+  if(audio.paused) playSong();
+  else pauseSong();
+});
+
+prevBtn.addEventListener('click', () => {
+  currentIndex = (currentIndex - 1 + songs.length) % songs.length;
+  loadSong(currentIndex);
+  playSong();
+});
+
+nextBtn.addEventListener('click', () => {
+  currentIndex = (currentIndex + 1) % songs.length;
+  loadSong(currentIndex);
+  playSong();
+});
+
+audio.addEventListener('timeupdate', () => {
+  if(audio.duration) {
+    progress.value = (audio.currentTime / audio.duration) * 100;
+    currentTimeEl.textContent = formatTime(audio.currentTime);
+  }
+});
+
+progress.addEventListener('input', () => {
+  if(audio.duration) {
+    audio.currentTime = (progress.value / 100) * audio.duration;
+  }
+});
+
+volumeSlider.addEventListener('input', () => {
+  audio.volume = volumeSlider.value;
+});
+
+audio.addEventListener('ended', () => {
+  currentIndex = (currentIndex + 1) % songs.length;
+  loadSong(currentIndex);
+  playSong();
+});
+
+function formatTime(seconds) {
+  const mins = Math.floor(seconds / 60);
+  const secs = Math.floor(seconds % 60);
+  return mins + ":" + (secs < 10 ? "0" + secs : secs);
+}
+
+loadSong(currentIndex);
+</script>
+
+</body>
+</html>
